@@ -86,3 +86,4 @@ venv.bak/
 anime_history.db # Veritabanı dosyasını ekleme
 settings.json # Ayar dosyasını da genellikle eklemeyiz, kullanıcıda oluşur
 anime_app_settings.json # Yeni ayar dosyasının adı
+deneme/

@@ -1,77 +1,58 @@
-# Anime Link Generator
+# Anime Link Generator 🎌
 
-MyAnimeList üzerinde anime araması yaparak forumlarda veya diğer platformlarda kolayca paylaşmak için BBCode veya Markdown formatında linkler oluşturan basit bir masaüstü aracı.
+**Anime Link Generator**, forumlarda (örneğin Türkanime, MyAnimeList vb.) veya Markdown destekleyen platformlarda anime önerileri yaparken işinizi hızlandıran, güçlü ve pratik bir masaüstü aracıdır.
 
-![Ekran Görüntüsü](placeholder_ekran_goruntusu.png)
-<!-- TODO: Buraya programın bir ekran görüntüsünü ekle! -->
+Tek tek link arayıp formatlamakla uğraşmayın! Anime adını yazın, seçin ve anında hazır kodu alın. İster tek bir anime, ister birden fazla animeyi içeren bir liste oluşturun.
 
-## Özellikler
+## 🌟 Özellikler
 
-*   MyAnimeList üzerinde anime arama (Jikan API v4 aracılığıyla)
-*   Arama sonuçlarını listede gösterme
-*   Seçilen anime için kapak resmi (thumbnail) gösterme
-*   BBCode veya Markdown formatında link oluşturma
-*   Oluşturulan koda isteğe bağlı olarak şu bilgileri ekleme: Puan, Türler, Tip, Yıl, Resim Etiketi (`[img]`)
-*   Oluşturulan kodu panoya kopyalama (manuel veya otomatik)
-*   Açık/Koyu/Sistem teması desteği
-*   Ayarların (limit, tema, otomatik kopya vb.) kaydedilmesi (`settings.json`)
+*   **🔍 Hızlı Arama:** Jikan API v4 kullanarak MyAnimeList üzerinden anında anime arayın.
+*   **📋 Toplu Kopyalama (YENİ!):** Birden fazla animeyi "Listeye Ekle" diyerek biriktirin ve hepsini tek tıkla kopyalayın. Öneri listeleri hazırlamak için birebir!
+*   **🖼️ Görsel Önizleme:** Seçtiğiniz animenin kapak resmini anında görüntüleyin.
+*   **📝 Çoklu Format:** Linklerinizi ister **BBCode** (forum siteleri için), ister **Markdown** (GitHub, Discord vb. için) formatında oluşturun.
+*   **⚙️ Özelleştirilebilir Çıktı:** Linkinize nelerin dahil edileceğini siz seçin:
+    *   Puan ⭐️
+    *   Türler 🎭
+    *   Yıl 📅
+    *   Anime Tipi (TV, Movie vb.) 📺
+    *   Kapak Resmi (`[img]` etiketi) 🖼️
+*   **🌓 Tema Desteği:** Göz yormayan **Koyu Mod**, aydınlık sevenler için **Açık Mod** veya sistem temanıza uygun seçenekler.
+*   **⚡ Otomatik Kopyalama:** Seçim yaptığınız anda kodu panoya kopyalama seçeneği.
 
-## Gereksinimler
+## 🚀 Kurulum ve Çalıştırma
 
+Bu projeyi bilgisayarınızda çalıştırmak çok basittir.
+
+### Gereksinimler
 *   **Windows İşletim Sistemi**
-*   **Python:** Sürüm 3.10 veya üzeri önerilir. (Python 3.10, 3.11, 3.12 ile test edilmiştir).
-    *   **ÖNEMLİ:** Python yüklenirken **"Add Python X.Y to PATH"** seçeneğinin işaretlenmiş olması **gereklidir**.
-    *   Eğer Python kurulu değilse, [Python İndirme Sayfası](https://www.python.org/downloads/)'ndan indirebilirsiniz.
-*   **İnternet Bağlantısı:** İlk kurulum (`update.bat`) ve anime arama sırasında gereklidir.
+*   **Python 3.10+**: Yüklü değilse [buradan](https://www.python.org/downloads/) indirebilirsiniz. (Kurulum sırasında "Add to PATH" seçeneğini işaretlemeyi unutmayın!)
 
-## Kurulum ve Çalıştırma (Windows - Kolay Yöntem)
+### Adım Adım Kurulum
 
-1.  **Projeyi İndirin:**
-    *   Bu sayfanın sağ üstündeki yeşil `<> Code` butonuna tıklayın.
-    *   "Download ZIP" seçeneğini seçin.
-    *   İndirdiğiniz ZIP dosyasını **Türkçe karakter veya boşluk içermeyen** bir klasöre çıkartın (Örneğin: `C:\AnimeLinkGenerator`).
+1.  **Projeyi İndirin:** Bu sayfadan dosyaları indirin veya `git clone` ile çekin.
+2.  **Güncelleme/Kurulum:** Klasör içindeki `update.bat` dosyasına **çift tıklayın**.
+    *   Bu işlem gerekli kütüphaneleri yükleyecek ve sanal ortamı (venv) kuracaktır.
+    *   *Not: Bunu sadece ilk kurulumda veya güncelleme yaparsanız çalıştırmanız yeterlidir.*
+3.  **Başlatma:** `run.bat` dosyasına **çift tıklayın** ve programın keyfini çıkarın! 🎉
 
-2.  **İlk Kurulumu Yapın:**
-    *   Klasörün içine girin.
-    *   `update.bat` dosyasına **çift tıklayarak** çalıştırın.
-    *   Bu işlem, programın çalışması için gerekli olan sanal ortamı ve kütüphaneleri otomatik olarak kuracaktır. İnternet hızınıza bağlı olarak birkaç dakika sürebilir.
-    *   Ekranda "Guncelleme ve kurulum tamamlandi!" mesajını gördüğünüzde bir tuşa basarak pencereyi kapatabilirsiniz.
-    *   **Bu adımı sadece bir kere yapmanız yeterlidir** (veya programı güncellemek istediğinizde yapmalısınız).
+## 📖 Kullanım
 
-3.  **Programı Çalıştırın:**
-    *   Kurulum tamamlandıktan sonra, programı her çalıştırmak istediğinizde `run.bat` dosyasına **çift tıklayın**.
-    *   Program arayüzü açılacaktır.
+### Tekli Kopia
+1.  **Ara:** Anime adını yazın ve Enter'a basın.
+2.  **Seç:** Listeden animeyi seçin.
+3.  **Kullan:** Sağ tarafta oluşan kodu "Panoya Kopyala" butonuyla alın.
 
-## Diğer Platformlar / Manuel Kurulum
+### Toplu Kopyalama (Liste Oluşturma)
+1.  Bir anime arayıp seçin.
+2.  **"Listeye Ekle (+)"** butonuna basın. Anime alttaki **"Toplu Kopyalama Listesi"**ne eklenecektir.
+3.  Başka animeler arayıp eklemeye devam edin.
+4.  Listeniz hazır olduğunda **"Hepsini Kopyala"** butonuna basın. Tüm animeler seçtiğiniz formatta alt alta sıralanmış şekilde kopyalanır!
 
-Eğer Windows kullanmıyorsanız veya kurulumu manuel yapmak isterseniz:
+## 🛠️ Sorun Giderme
 
-1.  Depoyu klonlayın veya ZIP olarak indirin.
-2.  Terminali açıp proje klasörüne gidin (`cd anime-link-generator`).
-3.  Sanal ortam oluşturun: `python -m venv venv`
-4.  Sanal ortamı aktifleştirin (Mac/Linux: `source venv/bin/activate`, Windows: `.\venv\Scripts\activate`).
-5.  Bağımlılıkları yükleyin: `pip install -r requirements.txt`
-6.  Programı çalıştırın: `python anime_bbcode_generator.py`
+*   **"Python bulunamadı" hatası:** Python'un yüklü olduğundan ve PATH'e eklendiğinden emin olun.
+*   **Program açılmıyor:** Önce `update.bat` dosyasını çalıştırıp kurulumun hatasız bittiğinden emin olun.
 
-## Kullanım
+## 📄 Lisans
 
-1.  "Anime Adı" kutusuna aramak istediğiniz animeyi yazın.
-2.  İsterseniz "Limit" kutusunu değiştirerek kaç sonuç listeleneceğini ayarlayın (varsayılan 10).
-3.  "Ara" butonuna tıklayın veya Enter'a basın.
-4.  Sol taraftaki "Arama Sonuçları" listesinden istediğiniz animeye tıklayın.
-5.  Seçtiğiniz animenin resmi ve oluşturulan kod sağ tarafta görünecektir.
-6.  Oluşturulan kodun formatını (BBCode/Markdown) ve koda eklenecek bilgileri (Puan, Tür, Tip, Yıl, Resim) alt kısımdaki seçeneklerle ayarlayın. Kod anlık olarak güncellenecektir.
-7.  "Panoya Kopyala" butonu ile kodu kopyalayabilir veya ayarlardan "Otomatik Kopyala" seçeneğini aktif ettiyseniz, arama sonucuna tıkladığınızda kod otomatik olarak kopyalanacaktır.
-8.  Seçili animenin MyAnimeList sayfasını tarayıcıda açmak için "MAL Sayfasını Aç" butonunu kullanabilirsiniz.
-
-## Ayarlar
-
-Program tema, limit, otomatik kopyalama tercihi gibi ayarlarınızı otomatik olarak programın çalıştığı klasörde oluşturulan `settings.json` dosyasına kaydeder. Programı tekrar başlattığınızda bu ayarlar yüklenir.
-
-## Kaldırma
-
-Programı kaldırmak için sadece indirdiğiniz ve çıkarttığınız `anime-link-generator` klasörünü silmeniz yeterlidir. Bilgisayarınıza başka bir kalıcı dosya yüklemez.
-
-## Lisans
-
-Bu proje MIT Lisansı altında lisanslanmıştır. Detaylar için `LICENSE` dosyasına bakın.
+Bu proje MIT Lisansı ile sunulmaktadır. Özgürce kullanabilir ve geliştirebilirsiniz.

@@ -3,10 +3,10 @@
     "limit": "20",
     "auto_copy": true,
     "output_format": "BBCode",
-    "include_score": true,
-    "include_genres": true,
-    "include_type": true,
-    "include_year": true,
+    "include_score": false,
+    "include_genres": false,
+    "include_type": false,
+    "include_year": false,
     "include_image_tag": false,
-    "window_geometry": "1125x480+402+348"
+    "window_geometry": "1125x489+2153+447"
 }

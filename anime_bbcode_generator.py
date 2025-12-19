@@ -101,10 +101,31 @@ class AnimeBBCodeApp(ctk.CTk):
 
         # --- Orta Panel ---
         # Row indeksi 1 oldu (önce 2 idi)
-        self.middle_frame = ctk.CTkFrame(self); self.middle_frame.grid(row=1, column=0, padx=10, pady=5, sticky="nsew"); self.middle_frame.grid_columnconfigure(0, weight=4); self.middle_frame.grid_columnconfigure(1, weight=1); self.middle_frame.grid_rowconfigure(0, weight=1)
-        results_frame = ctk.CTkFrame(self.middle_frame); results_frame.grid(row=0, column=0, padx=(0, 5), pady=5, sticky="nsew"); results_frame.grid_rowconfigure(1, weight=1); results_frame.grid_columnconfigure(0, weight=1)
-        ctk.CTkLabel(results_frame, text="Arama Sonuçları:").grid(row=0, column=0, sticky="w", padx=5, pady=(5,0)); self.results_listbox = tkinter.Listbox(results_frame, height=10, bg="#2B2B2B", fg="white", selectbackground="#1F6AA5", borderwidth=0, highlightthickness=0, font=("Segoe UI", 10), selectmode=tkinter.BROWSE); self.results_listbox.grid(row=1, column=0, pady=5, padx=5, sticky="nsew"); self.results_listbox.bind("<<ListboxSelect>>", self.on_result_select)
-        self.open_mal_search_button = ctk.CTkButton(results_frame, text="MAL Sayfasını Aç", command=self.open_mal_page_search, state="disabled"); self.open_mal_search_button.grid(row=2, column=0, pady=5, padx=5, sticky="ew")
+        self.middle_frame = ctk.CTkFrame(self); self.middle_frame.grid(row=1, column=0, padx=10, pady=5, sticky="nsew"); self.middle_frame.grid_columnconfigure(0, weight=4); self.middle_frame.grid_columnconfigure(1, weight=5); self.middle_frame.grid_rowconfigure(0, weight=1)
+        
+        # --- Sol Panel (Arama ve Batch Listesi) ---
+        left_frame = ctk.CTkFrame(self.middle_frame, fg_color="transparent"); left_frame.grid(row=0, column=0, padx=(0, 5), pady=0, sticky="nsew")
+        left_frame.grid_rowconfigure(0, weight=1); left_frame.grid_rowconfigure(1, weight=0); left_frame.grid_rowconfigure(2, weight=1); left_frame.grid_columnconfigure(0, weight=1)
+
+        # 1. Arama Sonuçları (Üst)
+        search_res_container = ctk.CTkFrame(left_frame); search_res_container.grid(row=0, column=0, pady=(5, 5), sticky="nsew"); search_res_container.grid_rowconfigure(1, weight=1); search_res_container.grid_columnconfigure(0, weight=1)
+        ctk.CTkLabel(search_res_container, text="Arama Sonuçları:").grid(row=0, column=0, sticky="w", padx=5, pady=(5,0))
+        self.results_listbox = tkinter.Listbox(search_res_container, height=6, bg="#2B2B2B", fg="white", selectbackground="#1F6AA5", borderwidth=0, highlightthickness=0, font=("Segoe UI", 10), selectmode=tkinter.BROWSE)
+        self.results_listbox.grid(row=1, column=0, pady=5, padx=5, sticky="nsew"); self.results_listbox.bind("<<ListboxSelect>>", self.on_result_select)
+        
+        res_btn_frame = ctk.CTkFrame(search_res_container, fg_color="transparent"); res_btn_frame.grid(row=2, column=0, padx=5, pady=5, sticky="ew"); res_btn_frame.grid_columnconfigure(0, weight=1); res_btn_frame.grid_columnconfigure(1, weight=1)
+        self.open_mal_search_button = ctk.CTkButton(res_btn_frame, text="MAL'da Aç", command=self.open_mal_page_search, state="disabled", height=24); self.open_mal_search_button.grid(row=0, column=0, padx=(0,2), sticky="ew")
+        self.add_batch_button = ctk.CTkButton(res_btn_frame, text="Listeye Ekle (+)", command=self.add_to_batch_list, state="disabled", height=24, fg_color="#2E7D32", hover_color="#1B5E20"); self.add_batch_button.grid(row=0, column=1, padx=(2,0), sticky="ew")
+
+        # 2. Batch Listesi (Alt)
+        batch_frame = ctk.CTkFrame(left_frame); batch_frame.grid(row=2, column=0, pady=(5, 5), sticky="nsew"); batch_frame.grid_rowconfigure(1, weight=1); batch_frame.grid_columnconfigure(0, weight=1)
+        ctk.CTkLabel(batch_frame, text="Toplu Kopyalama Listesi:").grid(row=0, column=0, sticky="w", padx=5, pady=(5,0))
+        self.batch_listbox = tkinter.Listbox(batch_frame, height=6, bg="#2B2B2B", fg="white", selectbackground="#C62828", borderwidth=0, highlightthickness=0, font=("Segoe UI", 10), selectmode=tkinter.BROWSE)
+        self.batch_listbox.grid(row=1, column=0, pady=5, padx=5, sticky="nsew")
+        
+        batch_btn_frame = ctk.CTkFrame(batch_frame, fg_color="transparent"); batch_btn_frame.grid(row=2, column=0, padx=5, pady=5, sticky="ew"); batch_btn_frame.grid_columnconfigure(0, weight=1); batch_btn_frame.grid_columnconfigure(1, weight=1)
+        self.remove_batch_button = ctk.CTkButton(batch_btn_frame, text="Çıkar (-)", command=self.remove_from_batch_list, height=24, fg_color="#C62828", hover_color="#B71C1C"); self.remove_batch_button.grid(row=0, column=0, padx=(0,2), sticky="ew")
+        self.copy_batch_list_button = ctk.CTkButton(batch_btn_frame, text="Hepsini Kopyala", command=self.copy_batch_list, height=24, fg_color="#F57F17", hover_color="#E65100"); self.copy_batch_list_button.grid(row=0, column=1, padx=(2,0), sticky="ew")
         output_image_frame = ctk.CTkFrame(self.middle_frame); output_image_frame.grid(row=0, column=1, padx=(5, 0), pady=5, sticky="nsew"); output_image_frame.grid_columnconfigure(0, weight=0, minsize=260); output_image_frame.grid_columnconfigure(1, weight=1); output_image_frame.grid_rowconfigure(1, weight=1)
         self.image_label = ctk.CTkLabel(output_image_frame, text=""); self.image_label.grid(row=0, column=0, rowspan=4, padx=10, pady=10, sticky="nw"); self.current_ctk_image = None
         ctk.CTkLabel(output_image_frame, text="Oluşturulan Kod:").grid(row=0, column=1, sticky="nw", padx=5, pady=(5,0)); self.code_output_entry = ctk.CTkTextbox(output_image_frame, height=120); self.code_output_entry.grid(row=1, column=1, pady=5, padx=5, sticky="nsew")
@@ -129,7 +150,7 @@ class AnimeBBCodeApp(ctk.CTk):
         self.website_label = ctk.CTkLabel(self.statusbar_frame, text="lexix.neocities.org", text_color="#26A0F5", cursor="hand2", anchor="e"); self.website_label.grid(row=0, column=1, sticky="e", padx=(0,10)); self.website_label.bind("<Button-1>", self.open_website)
 
         # --- Başlangıç İşlemleri ---
-        self.search_results_data = []; self.selected_anime_data = None; self.protocol("WM_DELETE_WINDOW", self.on_closing)
+        self.search_results_data = []; self.batch_list_data = []; self.selected_anime_data = None; self.protocol("WM_DELETE_WINDOW", self.on_closing)
 
     # --- Metodlar ---
     def load_image_async(self, url, callback):
@@ -189,7 +210,28 @@ class AnimeBBCodeApp(ctk.CTk):
         self.update_status(f"{len(results)} sonuç bulundu. Lütfen birini seçin.", "info")
     def show_search_error(self, error_message): self.update_status(f"Hata: {error_message}", "error")
     def enable_search_controls(self): self.search_button.configure(state="normal", text="Ara"); self.search_entry.configure(state="normal")
-    def disable_result_actions(self): self.copy_button.configure(state="disabled"); self.open_mal_search_button.configure(state="disabled"); self.clear_output_and_image()
+    def add_to_batch_list(self):
+        if not self.selected_anime_data: return
+        anime_id = self.selected_anime_data.get('mal_id')
+        if any(a.get('mal_id') == anime_id for a in self.batch_list_data): self.update_status("Bu anime zaten listede var.", "warning"); return
+        self.batch_list_data.append(self.selected_anime_data); title = self.selected_anime_data.get('title', '?'); self.batch_listbox.insert("end", title); self.update_status(f"'{title}' listeye eklendi.", "success")
+    def remove_from_batch_list(self):
+        selected_indices = self.batch_listbox.curselection()
+        if not selected_indices: return
+        index = selected_indices[0]; title = self.batch_list_data[index].get('title', '?')
+        del self.batch_list_data[index]; self.batch_listbox.delete(index); self.update_status(f"'{title}' listeden çıkarıldı.", "info")
+    def copy_batch_list(self):
+        if not self.batch_list_data: self.update_status("Liste boş!", "warning"); return
+        format_type=self.output_format_var.get(); include_score=self.include_score_var.get(); include_genres=self.include_genres_var.get(); include_type=self.include_type_var.get(); include_year=self.include_year_var.get(); include_image=self.include_image_tag_var.get()
+        codes = []
+        for anime in self.batch_list_data: codes.append(format_code(anime, format_type, include_score, include_genres, include_type, include_year, include_image))
+        full_text = "\n\n".join(codes)
+        try:
+             if pyperclip: pyperclip.copy(full_text); self.update_status(f"{len(codes)} anime kopyalandı!", "success"); return
+             self.clipboard_clear(); self.clipboard_append(full_text); self.update_idletasks(); self.update_status(f"{len(codes)} anime kopyalandı! (tkinter)", "success")
+        except Exception as e: self.update_status(f"Kopyalama hatası: {e}", "error")
+
+    def disable_result_actions(self): self.copy_button.configure(state="disabled"); self.open_mal_search_button.configure(state="disabled"); self.add_batch_button.configure(state="disabled"); self.clear_output_and_image()
     def on_result_select(self, event=None):
         selected_indices = self.results_listbox.curselection()
         if not selected_indices: self.disable_result_actions(); return
@@ -201,7 +243,7 @@ class AnimeBBCodeApp(ctk.CTk):
             if not image_url: image_url = self.selected_anime_data.get('images', {}).get('jpg', {}).get('small_image_url')
             if image_url: self.update_status("Resim yükleniyor...", "info"); self.load_image_async(image_url, self.update_image_label)
             else: self.clear_output_and_image(clear_image=True)
-            self.generate_code_and_update_ui(); self.copy_button.configure(state="normal")
+            self.generate_code_and_update_ui(); self.copy_button.configure(state="normal"); self.add_batch_button.configure(state="normal")
             if self.selected_anime_data.get('url'): self.open_mal_search_button.configure(state="normal")
         else: self.selected_anime_data = None; self.disable_result_actions()
     def generate_code_and_update_ui(self, data=None):
