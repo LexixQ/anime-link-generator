@@ -43,7 +43,93 @@ def save_settings(settings):
         with open(SETTINGS_FILE, 'w', encoding='utf-8') as f: json.dump(settings, f, indent=4)
     except IOError as e: print(f"Ayarlar kaydedilemedi: {e}")
 
-# --- Veritabanı İşlemleri (REMOVED) ---
+# --- API Servisleri (Yedekli ve Dayanıklı Arama Mimarisi) ---
+API_HEADERS = {
+    "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36 AnimeLinkGenerator/1.1",
+    "Accept": "application/json"
+}
+
+def fetch_from_tenrai(query, limit):
+    """Tenrai API (MyAnimeList Kataloğu) üzerinden arama yapar."""
+    params = {"q": query, "limit": limit, "sfw": "true"}
+    resp = requests.get("https://api.tenrai.org/v1/anime", params=params, headers=API_HEADERS, timeout=8)
+    resp.raise_for_status()
+    data = resp.json()
+    return data.get("data", [])
+
+def fetch_from_anilist(query, limit):
+    """AniList GraphQL API üzerinden arama yapar ve MyAnimeList uyumlu şemaya dönüştürür."""
+    gql_query = """
+    query ($search: String, $perPage: Int) {
+      Page(perPage: $perPage) {
+        media(search: $search, type: ANIME, sort: SEARCH_MATCH) {
+          id
+          idMal
+          title {
+            romaji
+            english
+            native
+          }
+          coverImage {
+            extraLarge
+            large
+            medium
+          }
+          averageScore
+          seasonYear
+          startDate {
+            year
+          }
+          format
+          genres
+          siteUrl
+        }
+      }
+    }
+    """
+    resp = requests.post(
+        "https://graphql.anilist.co",
+        json={"query": gql_query, "variables": {"search": query, "perPage": limit}},
+        headers=API_HEADERS,
+        timeout=8
+    )
+    resp.raise_for_status()
+    raw_list = resp.json().get("data", {}).get("Page", {}).get("media", [])
+    results = []
+    for item in raw_list:
+        title = item.get("title", {}).get("english") or item.get("title", {}).get("romaji") or item.get("title", {}).get("native") or "?"
+        id_mal = item.get("idMal")
+        mal_url = f"https://myanimelist.net/anime/{id_mal}" if id_mal else item.get("siteUrl", "#")
+        score = round(item["averageScore"] / 10.0, 2) if item.get("averageScore") is not None else None
+        year = item.get("seasonYear") or (item.get("startDate", {}) or {}).get("year")
+        anime_type = item.get("format")
+        genres = [{"name": g} for g in (item.get("genres") or [])]
+        cover = item.get("coverImage") or {}
+        results.append({
+            "mal_id": id_mal or item.get("id"),
+            "title": title,
+            "url": mal_url,
+            "score": score,
+            "year": year,
+            "type": anime_type,
+            "genres": genres,
+            "images": {
+                "jpg": {
+                    "large_image_url": cover.get("extraLarge"),
+                    "image_url": cover.get("large"),
+                    "small_image_url": cover.get("medium")
+                }
+            }
+        })
+    return results
+
+def fetch_from_jikan(query, limit):
+    """Jikan API v4 üzerinden arama yapar (ekstra yedek olarak)."""
+    params = {"q": query, "limit": limit, "sfw": "true"}
+    resp = requests.get("https://api.jikan.moe/v4/anime", params=params, headers=API_HEADERS, timeout=8)
+    resp.raise_for_status()
+    data = resp.json()
+    return data.get("data", [])
 
 # --- Yardımcı Fonksiyonlar (format_code Değişiklik Yok) ---
 def format_code(data, format_type, include_score, include_genres, include_type, include_year, include_image_tag):
@@ -156,7 +242,10 @@ class AnimeBBCodeApp(ctk.CTk):
     def load_image_async(self, url, callback):
         def _load():
             try:
-                response = requests.get(url, stream=True, timeout=10); response.raise_for_status(); image_data = response.content
+                headers = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36"}
+                response = requests.get(url, headers=headers, stream=True, timeout=10)
+                response.raise_for_status()
+                image_data = response.content
                 pil_image = Image.open(BytesIO(image_data)); pil_image.thumbnail((250, 370))
                 ctk_image = ctk.CTkImage(light_image=pil_image, dark_image=pil_image, size=pil_image.size); self.after(0, callback, ctk_image)
             except requests.exceptions.RequestException as e: print(f"Resim indirme hatası: {e}"); self.after(0, callback, None)
@@ -195,19 +284,42 @@ class AnimeBBCodeApp(ctk.CTk):
         self.clear_output_and_image(); self.disable_result_actions(); self.update_status(f"'{query}' aranıyor (limit: {limit})...")
         search_thread = threading.Thread(target=self.search_anime, args=(query, limit), daemon=True); search_thread.start()
     def search_anime(self, query, limit):
-        jikan_url = f"https://api.jikan.moe/v4/anime?q={query}&limit={limit}&sfw"
-        try: response = requests.get(jikan_url, timeout=20); response.raise_for_status(); data = response.json(); self.after(0, self.display_search_results, data.get('data', []))
-        except requests.exceptions.Timeout: self.after(0, self.show_search_error, "API isteği zaman aşımına uğradı.")
-        except requests.exceptions.HTTPError as e: status_code = e.response.status_code; error_msg = f"API hatası: {status_code}"; self.after(0, self.show_search_error, error_msg)
-        except requests.exceptions.RequestException as e: self.after(0, self.show_search_error, f"Ağ hatası: {e}")
-        except json.JSONDecodeError: self.after(0, self.show_search_error, "API'den geçersiz yanıt alındı.")
-        except Exception as e: self.after(0, self.show_search_error, f"Beklenmedik hata: {e}")
-        finally: self.after(0, self.enable_search_controls)
-    def display_search_results(self, results):
+        providers = [
+            ("Tenrai", fetch_from_tenrai),
+            ("AniList", fetch_from_anilist),
+            ("Jikan", fetch_from_jikan),
+        ]
+        results = None
+        used_provider = None
+        error_details = []
+
+        for name, fetch_func in providers:
+            try:
+                results = fetch_func(query, limit)
+                used_provider = name
+                break
+            except Exception as e:
+                error_details.append(f"{name}: {e}")
+
+        if results is not None:
+            self.after(0, self.display_search_results, results, used_provider)
+        else:
+            last_err = error_details[-1] if error_details else "Bilinmeyen hata"
+            self.after(0, self.show_search_error, f"Tüm API'ler başarısız oldu ({last_err})")
+
+        self.after(0, self.enable_search_controls)
+
+    def display_search_results(self, results, provider_name=None):
         self.results_listbox.delete(0, "end"); self.search_results_data = results; self.selected_anime_data = None; self.disable_result_actions()
         if not results: self.update_status("Arama sonucu bulunamadı.", "info"); return
-        for i, anime in enumerate(results): title = anime.get('title', '?'); year = anime.get('year', '?'); score = anime.get('score'); display_text = f"{title} ({year}){' - '+str(score) if score else ''}"; self.results_listbox.insert("end", display_text)
-        self.update_status(f"{len(results)} sonuç bulundu. Lütfen birini seçin.", "info")
+        for i, anime in enumerate(results):
+            title = anime.get('title', '?'); year = anime.get('year', '?'); score = anime.get('score')
+            display_text = f"{title} ({year}){' - '+str(score) if score else ''}"
+            self.results_listbox.insert("end", display_text)
+        status_msg = f"{len(results)} sonuç bulundu."
+        if provider_name and provider_name != "Tenrai":
+            status_msg += f" (Kaynak: {provider_name})"
+        self.update_status(f"{status_msg} Lütfen birini seçin.", "info")
     def show_search_error(self, error_message): self.update_status(f"Hata: {error_message}", "error")
     def enable_search_controls(self): self.search_button.configure(state="normal", text="Ara"); self.search_entry.configure(state="normal")
     def add_to_batch_list(self):
@@ -225,7 +337,7 @@ class AnimeBBCodeApp(ctk.CTk):
         format_type=self.output_format_var.get(); include_score=self.include_score_var.get(); include_genres=self.include_genres_var.get(); include_type=self.include_type_var.get(); include_year=self.include_year_var.get(); include_image=self.include_image_tag_var.get()
         codes = []
         for anime in self.batch_list_data: codes.append(format_code(anime, format_type, include_score, include_genres, include_type, include_year, include_image))
-        full_text = "\n\n".join(codes)
+        full_text = "\n".join(codes)
         try:
              if pyperclip: pyperclip.copy(full_text); self.update_status(f"{len(codes)} anime kopyalandı!", "success"); return
              self.clipboard_clear(); self.clipboard_append(full_text); self.update_idletasks(); self.update_status(f"{len(codes)} anime kopyalandı! (tkinter)", "success")

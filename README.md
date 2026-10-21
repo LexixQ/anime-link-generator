@@ -6,7 +6,7 @@ Tek tek link arayıp formatlamakla uğraşmayın! Anime adını yazın, seçin v
 
 ## 🌟 Özellikler
 
-*   **🔍 Hızlı Arama:** Jikan API v4 kullanarak MyAnimeList üzerinden anında anime arayın.
+*   **🔍 Hızlı ve Kesintisiz Arama:** Tenrai, AniList ve Jikan yedekli çoklu API altyapısıyla MyAnimeList üzerinden anında ve hatasız anime arayın.
 *   **📋 Toplu Kopyalama (YENİ!):** Birden fazla animeyi "Listeye Ekle" diyerek biriktirin ve hepsini tek tıkla kopyalayın. Öneri listeleri hazırlamak için birebir!
 *   **🖼️ Görsel Önizleme:** Seçtiğiniz animenin kapak resmini anında görüntüleyin.
 *   **📝 Çoklu Format:** Linklerinizi ister **BBCode** (forum siteleri için), ister **Markdown** (GitHub, Discord vb. için) formatında oluşturun.
