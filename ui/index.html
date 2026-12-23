@@ -1,0 +1,528 @@
+<!doctype html>
+<html lang="tr" data-theme="dark">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Anime Link Generator</title>
+  <link rel="icon" href="data:," />
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Left Navigation Rail -->
+    <aside class="nav-rail" aria-label="Ana gezinme">
+      <div class="brand-lockup">
+        <div class="brand-seal" aria-hidden="true">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+            <rect x="1" y="1" width="22" height="22" rx="5.5" fill="var(--brand-seal-bg)" stroke="var(--hairline-std)" stroke-width="1"/>
+            <rect x="5.5" y="6.8" width="9.8" height="6.2" rx="3.1" stroke="var(--shu)" stroke-width="2.1"/>
+            <rect x="8.7" y="11" width="9.8" height="6.2" rx="3.1" stroke="var(--ink-primary)" stroke-width="2.1"/>
+            <circle cx="17.8" cy="6.2" r="1.5" fill="var(--shu)"/>
+          </svg>
+        </div>
+        <div class="brand-meta">
+          <span class="brand-name">Anime Link</span>
+          <span class="brand-version mono" id="app-version">v2.0</span>
+        </div>
+      </div>
+
+      <nav class="nav-list" role="tablist" aria-orientation="vertical">
+        <button class="nav-item is-active" role="tab" aria-selected="true" data-view="converter" id="nav-converter">
+          <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M14.5 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8.5L14.5 3Z"/>
+            <polyline points="14 3 14 9 20 9"/>
+            <path d="M8 13h4"/>
+            <path d="M8 17h8"/>
+          </svg>
+          <span class="nav-label">Mesaj Dönüştürücü</span>
+          <span class="nav-kbd mono">1</span>
+        </button>
+
+        <button class="nav-item" role="tab" aria-selected="false" data-view="search" id="nav-search">
+          <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="11" cy="11" r="7"/>
+            <path d="m20 20-3.5-3.5"/>
+          </svg>
+          <span class="nav-label">Arama ve Liste</span>
+          <span class="nav-badge mono" id="nav-batch-count" hidden>0</span>
+        </button>
+
+        <button class="nav-item" role="tab" aria-selected="false" data-view="history" id="nav-history">
+          <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M3 12a9 9 0 1 0 3-6.7L3 8"/>
+            <path d="M3 3v5h5"/>
+            <path d="M12 7v5l3 2"/>
+          </svg>
+          <span class="nav-label">Geçmiş</span>
+          <span class="nav-badge mono" id="nav-history-count" hidden>0</span>
+        </button>
+
+        <button class="nav-item" role="tab" aria-selected="false" data-view="settings" id="nav-settings">
+          <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="4" y1="6" x2="20" y2="6"/>
+            <circle cx="9" cy="6" r="2" fill="var(--folio-rail)"/>
+            <line x1="4" y1="12" x2="20" y2="12"/>
+            <circle cx="15" cy="12" r="2" fill="var(--folio-rail)"/>
+            <line x1="4" y1="18" x2="20" y2="18"/>
+            <circle cx="11" cy="18" r="2" fill="var(--folio-rail)"/>
+          </svg>
+          <span class="nav-label">Şablon ve Ayarlar</span>
+          <span class="nav-kbd mono">4</span>
+        </button>
+      </nav>
+
+      <div class="rail-spacer"></div>
+
+      <div class="rail-footer">
+        <div class="cache-pill" title="Yerel sorgu önbelleği">
+          <span class="status-dot" id="cache-dot"></span>
+          <span class="cache-pill-text">Önbellek</span>
+          <span class="cache-pill-val mono" id="rail-cache-count">0 kayıt</span>
+        </div>
+
+        <div class="rail-footer-row">
+          <button class="btn-icon-text" id="theme-toggle-btn" title="Tema değiştir (Koyu / Açık)">
+            <svg class="ico" id="theme-icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="4"/>
+              <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>
+            </svg>
+            <svg class="ico is-hidden" id="theme-icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79Z"/>
+            </svg>
+            <span id="theme-toggle-label">Washi Açık</span>
+          </button>
+
+          <button class="link-quiet" id="open-site-btn" title="lexix.neocities.org">
+            <span>lexix</span>
+            <svg class="ico ico-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M7 17 17 7"/>
+              <path d="M8 7h9v9"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Workspace Column -->
+    <div class="workspace-col">
+      <!-- Universal Top Format & Metadata Strip -->
+      <header class="format-strip" aria-label="Çıktı formatı ve alan seçenekleri">
+        <div class="format-group">
+          <div class="segmented" role="radiogroup" aria-label="Çıktı formatı" id="format-segmented">
+            <button type="button" class="seg-btn is-active" data-format="BBCode" role="radio" aria-checked="true">BBCode</button>
+            <button type="button" class="seg-btn" data-format="Markdown" role="radio" aria-checked="false">Markdown</button>
+            <button type="button" class="seg-btn" data-format="Plain" role="radio" aria-checked="false">Düz</button>
+            <button type="button" class="seg-btn" data-format="Custom" role="radio" aria-checked="false">Özel</button>
+          </div>
+        </div>
+
+        <div class="strip-divider" aria-hidden="true"></div>
+
+        <div class="meta-toggles" id="meta-toggles" aria-label="Bağlantıya eklenecek bilgiler">
+          <button type="button" class="chip-toggle" data-setting="include_score" aria-pressed="false">Puan</button>
+          <button type="button" class="chip-toggle" data-setting="include_genres" aria-pressed="false">Tür</button>
+          <button type="button" class="chip-toggle" data-setting="include_type" aria-pressed="false">Tip</button>
+          <button type="button" class="chip-toggle" data-setting="include_episodes" aria-pressed="false">Bölüm</button>
+          <button type="button" class="chip-toggle" data-setting="include_year" aria-pressed="false">Yıl</button>
+          <button type="button" class="chip-toggle" data-setting="include_image_tag" aria-pressed="false">Kapak</button>
+        </div>
+
+        <div class="strip-spacer"></div>
+
+        <div class="strip-status" id="global-toast" role="status" aria-live="polite">
+          <span class="toast-dot"></span>
+          <span class="toast-text" id="global-toast-text">Hazır</span>
+        </div>
+      </header>
+
+      <!-- Main Views Container -->
+      <main class="views-host">
+
+        <!-- ======================================================= -->
+        <!-- VIEW 1: MESAJ DÖNÜŞTÜRÜCÜ                               -->
+        <!-- ======================================================= -->
+        <section class="view is-active" id="view-converter" role="tabpanel" aria-labelledby="nav-converter">
+          <div class="view-toolbar">
+            <div class="view-heading-wrap">
+              <h1 class="view-title">Mesaj Dönüştürücü</h1>
+              <span class="summary-pill mono" id="conv-summary-pill" hidden></span>
+            </div>
+
+            <div class="toolbar-actions">
+              <button type="button" class="btn btn-ghost" id="btn-load-sample">Örnek Yükle</button>
+              <button type="button" class="btn btn-ghost" id="btn-clear-converter">Temizle</button>
+
+              <button type="button" class="btn btn-primary" id="btn-convert">
+                <svg class="ico" id="ico-convert" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/>
+                  <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>
+                </svg>
+                <span id="btn-convert-label">Mesajı Dönüştür</span>
+                <kbd class="kbd-on-primary mono">Ctrl+↵</kbd>
+              </button>
+            </div>
+          </div>
+
+          <!-- Progress Track -->
+          <div class="progress-rail" id="conv-progress-rail" hidden>
+            <div class="progress-bar-fill" id="conv-progress-fill"></div>
+          </div>
+
+          <!-- Split Proofing Galley -->
+          <div class="galley-split">
+            <div class="pane">
+              <div class="pane-head">
+                <span class="pane-title">Orijinal Mesaj</span>
+                <div class="pane-meta">
+                  <span class="hint-tag mono" title="Paragraf içinde çift köşeli parantez de kullanabilirsiniz">Satır veya [[Anime]]</span>
+                  <span class="counter mono" id="input-stats">0 satır</span>
+                </div>
+              </div>
+              <textarea
+                id="conv-input"
+                class="editor-area"
+                spellcheck="false"
+                placeholder="Forum veya Discord öneri mesajınızı buraya yapıştırın.&#10;&#10;Paragraflara dokunulmaz; ayrı satırlardaki anime başlıkları (veya paragraf içi [[Steins;Gate]] etiketleri) otomatik algılanıp MyAnimeList bağlantısına dönüştürülür."
+              ></textarea>
+            </div>
+
+            <div class="pane">
+              <div class="pane-head">
+                <div class="pane-title-group">
+                  <span class="pane-title">Bağlantılı Çıktı</span>
+                  <span class="format-tag mono" id="conv-format-tag">BBCode</span>
+                </div>
+                <div class="pane-meta">
+                  <label class="inline-switch inline-switch-compact" title="Örneğin 'Shigatsu wa Kimi no Uso' yazdıysanız görünen ad öyle kalır">
+                    <input type="checkbox" id="preserve-title-chk" checked />
+                    <span>Orijinal başlık</span>
+                  </label>
+                  <button type="button" class="btn btn-secondary btn-sm" id="btn-copy-converted" disabled>
+                    <svg class="ico ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <rect x="9" y="9" width="13" height="13" rx="2"/>
+                      <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
+                    </svg>
+                    <span id="btn-copy-converted-label">Panoya Kopyala</span>
+                  </button>
+                </div>
+              </div>
+              <div class="output-wrap">
+                <textarea
+                  id="conv-output"
+                  class="editor-area editor-code"
+                  spellcheck="false"
+                  aria-label="Dönüştürülmüş çıktı"
+                ></textarea>
+                <div class="pane-empty" id="conv-empty-state">
+                  <svg class="empty-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/>
+                    <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>
+                  </svg>
+                  <p class="empty-title">Bağlantılı metin burada oluşur</p>
+                  <p class="empty-desc">Sol alana mesajınızı yapıştırıp <strong>Mesajı Dönüştür</strong>'e basın. Tespit edilen her anime alttaki Eşleşme Denetçisi'nde tek tıkla doğrulanabilir veya alternatifiyle değiştirilebilir.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Signature Component: Interactive Match Proofing Inspector -->
+          <div class="proof-inspector is-empty" id="proof-inspector">
+            <div class="proof-head">
+              <div class="proof-head-left">
+                <h2 class="proof-title">Eşleşme Denetçisi</h2>
+                <span class="proof-subtitle" id="proof-live-status">Dönüştürme sonrası her anime başlığını burada doğrulayıp tek tıkla alternatif seçebilirsiniz.</span>
+              </div>
+              <div class="proof-head-right" id="proof-controls" hidden>
+                <div class="filter-pills" role="group" aria-label="Eşleşme filtresi">
+                  <button type="button" class="pill-btn is-active" data-proof-filter="all">Tümü <span class="mono" id="pf-all-count">0</span></button>
+                  <button type="button" class="pill-btn" data-proof-filter="attention">Kontrol Et <span class="mono" id="pf-attn-count">0</span></button>
+                </div>
+                <button type="button" class="btn-icon" id="btn-toggle-inspector-size" title="Denetçiyi büyüt / küçült" aria-label="Denetçiyi büyüt veya küçült">
+                  <svg class="ico ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                    <polyline points="18 15 12 9 6 15"/>
+                  </svg>
+                </button>
+              </div>
+            </div>
+
+            <div class="proof-body" id="proof-list">
+              <!-- Populated dynamically with skeleton or proof rows -->
+            </div>
+          </div>
+        </section>
+
+        <!-- ======================================================= -->
+        <!-- VIEW 2: ARAMA VE TOPLU LİSTE                            -->
+        <!-- ======================================================= -->
+        <section class="view" id="view-search" role="tabpanel" aria-labelledby="nav-search">
+          <div class="search-workbench">
+            <!-- Left Column: Search Input + Results -->
+            <div class="search-col-left">
+              <form class="search-bar" id="search-form">
+                <div class="search-input-wrap">
+                  <svg class="ico search-leading-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <circle cx="11" cy="11" r="7"/>
+                    <path d="m20 20-3.5-3.5"/>
+                  </svg>
+                  <input
+                    type="text"
+                    id="search-input"
+                    class="search-input"
+                    placeholder="Anime ara (Steins;Gate, Monster)..."
+                    autocomplete="off"
+                  />
+                  <kbd class="input-kbd mono">Ctrl+K</kbd>
+                </div>
+
+                <select id="search-limit" class="select-compact mono" aria-label="Sonuç limiti" title="Sonuç limiti">
+                  <option value="8">8</option>
+                  <option value="12" selected>12</option>
+                  <option value="20">20</option>
+                  <option value="25">25</option>
+                </select>
+
+                <button type="submit" class="btn btn-primary" id="btn-search">Ara</button>
+              </form>
+
+              <div class="results-panel">
+                <div class="pane-head">
+                  <span class="pane-title">Sonuçlar</span>
+                  <div class="pane-meta">
+                    <span class="provider-pill mono" id="search-provider-pill" hidden></span>
+                    <button type="button" class="btn-icon-xs" id="btn-search-refresh" title="Önbelleği atlayıp canlı yenile" hidden>
+                      <svg class="ico ico-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M21 12a9 9 0 1 1-2.64-6.36"/>
+                        <polyline points="21 3 21 9 15 9"/>
+                      </svg>
+                    </button>
+                  </div>
+                </div>
+
+                <div class="results-list" id="search-results-list" role="listbox" aria-label="Arama sonuçları">
+                  <div class="pane-empty pane-empty-compact">
+                    <p class="empty-title">Katalogda anime arayın</p>
+                    <p class="empty-desc">AniList, Tenrai ve Jikan kaynaklarından yedekli olarak aranır; sık arananlar yerel önbellekten anında gelir.</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Right Column: Catalog Card + Batch Folio -->
+            <div class="search-col-right">
+              <!-- Selected Anime Catalog Card -->
+              <div class="catalog-card" id="catalog-card">
+                <div class="catalog-empty" id="catalog-empty">
+                  <p class="empty-title">Önizleme için listeden bir anime seçin</p>
+                  <p class="empty-desc">Kapak görseli, puan, bölüm sayısı, MAL bağlantısı ve seçili formattaki hazır kod burada görünür.</p>
+                </div>
+
+                <div class="catalog-content" id="catalog-content" hidden>
+                  <div class="catalog-top">
+                    <div class="poster-frame">
+                      <img id="detail-poster" alt="" class="poster-img" />
+                      <div class="poster-fallback" id="detail-poster-fallback" hidden>
+                        <span class="mono">AFİŞ YOK</span>
+                      </div>
+                    </div>
+
+                    <div class="catalog-info">
+                      <div class="catalog-title-row">
+                        <h2 class="catalog-title" id="detail-title"></h2>
+                        <span class="score-badge mono" id="detail-score" hidden>
+                          <svg class="ico ico-xs" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+                          <span id="detail-score-val"></span>
+                        </span>
+                      </div>
+                      <p class="catalog-sub" id="detail-subtitle" hidden></p>
+
+                      <div class="meta-line mono" id="detail-meta-line"></div>
+                      <div class="genre-row" id="detail-genres"></div>
+
+                      <div class="catalog-actions">
+                        <button type="button" class="btn btn-primary btn-sm" id="btn-add-batch">
+                          <svg class="ico ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                            <line x1="12" y1="5" x2="12" y2="19"/>
+                            <line x1="5" y1="12" x2="19" y2="12"/>
+                          </svg>
+                          <span>Listeye Ekle</span>
+                        </button>
+                        <button type="button" class="btn btn-secondary btn-sm" id="btn-open-mal">
+                          <svg class="ico ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>
+                            <polyline points="15 3 21 3 21 9"/>
+                            <line x1="10" y1="14" x2="21" y2="3"/>
+                          </svg>
+                          <span>MAL'da Aç</span>
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="code-box-block">
+                    <div class="code-box-head">
+                      <span class="pane-title">Oluşturulan Kod</span>
+                      <div class="code-box-controls">
+                        <label class="inline-switch">
+                          <input type="checkbox" id="auto-copy-chk" checked />
+                          <span>Otomatik kopyala</span>
+                        </label>
+                        <button type="button" class="btn btn-secondary btn-sm" id="btn-copy-single">Panoya Kopyala</button>
+                      </div>
+                    </div>
+                    <textarea id="single-code-output" class="code-preview mono" rows="2" readonly></textarea>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Batch List Folio -->
+              <div class="batch-panel">
+                <div class="pane-head">
+                  <div class="pane-title-group">
+                    <span class="pane-title">Toplu Liste</span>
+                    <span class="count-chip mono" id="batch-count-chip">0</span>
+                  </div>
+                  <div class="batch-head-controls">
+                    <div class="segmented segmented-sm" role="radiogroup" aria-label="Liste biçimi" id="batch-style-seg">
+                      <button type="button" class="seg-btn is-active" data-style="plain" role="radio" aria-checked="true">Düz</button>
+                      <button type="button" class="seg-btn" data-style="dash" role="radio" aria-checked="false">- Madde</button>
+                      <button type="button" class="seg-btn" data-style="numbered" role="radio" aria-checked="false">1. Sıralı</button>
+                    </div>
+                    <button type="button" class="btn btn-ghost btn-sm" id="btn-clear-batch" disabled>Temizle</button>
+                    <button type="button" class="btn btn-primary btn-sm" id="btn-copy-batch" disabled>Hepsini Kopyala</button>
+                  </div>
+                </div>
+
+                <div class="batch-list" id="batch-list">
+                  <div class="pane-empty pane-empty-compact">
+                    <p class="empty-desc">Öneri listesi oluşturmak için soldan anime ekleyin. Kopyalandığında aralarında ekstra boş satır olmadan alt alta sıralanır.</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ======================================================= -->
+        <!-- VIEW 3: GEÇMİŞ VE ÖNBELLEK                              -->
+        <!-- ======================================================= -->
+        <section class="view" id="view-history" role="tabpanel" aria-labelledby="nav-history">
+          <div class="view-toolbar">
+            <div class="view-heading-wrap">
+              <h1 class="view-title">Geçmiş ve Önbellek</h1>
+              <span class="summary-pill mono" id="history-stats-pill">0 kayıt</span>
+            </div>
+
+            <div class="toolbar-actions">
+              <input type="text" id="history-filter" class="input-compact" placeholder="Geçmişte filtrele..." />
+              <button type="button" class="btn btn-ghost" id="btn-clear-cache">Önbelleği Temizle</button>
+              <button type="button" class="btn btn-danger-ghost" id="btn-clear-history">Geçmişi Temizle</button>
+            </div>
+          </div>
+
+          <div class="history-table-wrap">
+            <div class="history-list" id="history-list">
+              <div class="pane-empty">
+                <p class="empty-title">Henüz geçmiş kaydı yok</p>
+                <p class="empty-desc">Arama yaptığınız veya Mesaj Dönüştürücü ile bağladığınız animeler burada toplanır; tek tıkla yeniden kopyalayabilir veya Toplu Liste'ye ekleyebilirsiniz.</p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ======================================================= -->
+        <!-- VIEW 4: ŞABLON VE AYARLAR                               -->
+        <!-- ======================================================= -->
+        <section class="view" id="view-settings" role="tabpanel" aria-labelledby="nav-settings">
+          <div class="view-toolbar">
+            <div class="view-heading-wrap">
+              <h1 class="view-title">Şablon ve Ayarlar</h1>
+            </div>
+          </div>
+
+          <div class="settings-grid">
+            <!-- Custom Template Studio -->
+            <div class="settings-card">
+              <h2 class="section-title">Özel Çıktı Şablonu</h2>
+              <p class="section-desc">Üst çubuktan <strong>Özel</strong> formatını seçtiğinizde her anime bu şablona göre üretilir.</p>
+
+              <div class="field-group">
+                <label class="field-label" for="custom-template-input">Şablon İfadesi</label>
+                <input type="text" id="custom-template-input" class="input-full mono" />
+              </div>
+
+              <div class="var-chips" id="template-var-chips">
+                <button type="button" class="chip-var mono" data-var="{title}">{title}</button>
+                <button type="button" class="chip-var mono" data-var="{url}">{url}</button>
+                <button type="button" class="chip-var mono" data-var="{score}">{score}</button>
+                <button type="button" class="chip-var mono" data-var="{year}">{year}</button>
+                <button type="button" class="chip-var mono" data-var="{type}">{type}</button>
+                <button type="button" class="chip-var mono" data-var="{episodes}">{episodes}</button>
+                <button type="button" class="chip-var mono" data-var="{genres}">{genres}</button>
+                <button type="button" class="chip-var mono" data-var="{image}">{image}</button>
+              </div>
+
+              <div class="preset-row">
+                <span class="field-label-sm">Hazır Şablonlar</span>
+                <div class="preset-btns">
+                  <button type="button" class="btn btn-secondary btn-xs" data-preset="[b][URL='{url}']{title}[/URL][/b] — {score}">Forum Kalın</button>
+                  <button type="button" class="btn btn-secondary btn-xs" data-preset="[URL='{url}']{title}[/URL] ({type}, {year} · {score}/10)">Detaylı BBCode</button>
+                  <button type="button" class="btn btn-secondary btn-xs" data-preset="**[{title}]({url})** `{year}` · {score}/10">Discord Markdown</button>
+                </div>
+              </div>
+
+              <div class="template-preview-box">
+                <span class="field-label-sm">Canlı Önizleme (Steins;Gate)</span>
+                <pre class="template-preview mono" id="template-live-preview"></pre>
+              </div>
+            </div>
+
+            <!-- General Preferences & Shortcuts -->
+            <div class="settings-col-stack">
+              <div class="settings-card">
+                <h2 class="section-title">Çalışma Tercihleri</h2>
+
+                <div class="setting-row">
+                  <div class="setting-copy">
+                    <span class="setting-name">Paragraf içi [[Anime]] algılama</span>
+                    <span class="setting-help">Örn. "Kesinlikle [[Steins;Gate]] izle" yazdığınızda cümle içi dönüştürür.</span>
+                  </div>
+                  <input type="checkbox" id="set-inline-brackets" class="native-check" checked />
+                </div>
+
+                <div class="setting-row">
+                  <div class="setting-copy">
+                    <span class="setting-name">Orijinal başlığı koru</span>
+                    <span class="setting-help">Bağlantı metni olarak API başlığı yerine sizin yazdığınız adı kullanır.</span>
+                  </div>
+                  <input type="checkbox" id="set-preserve-title" class="native-check" checked />
+                </div>
+
+                <div class="setting-row">
+                  <div class="setting-copy">
+                    <span class="setting-name">Seçimde otomatik kopyala</span>
+                    <span class="setting-help">Arama sekmesinde bir animeye tıkladığınız anda kod panoya alınır.</span>
+                  </div>
+                  <input type="checkbox" id="set-auto-copy" class="native-check" checked />
+                </div>
+              </div>
+
+              <div class="settings-card">
+                <h2 class="section-title">Klavye Kısayolları</h2>
+                <div class="shortcut-grid">
+                  <div class="shortcut-row"><span>Mesajı dönüştür</span><kbd class="mono">Ctrl + Enter</kbd></div>
+                  <div class="shortcut-row"><span>Çıktıyı panoya kopyala</span><kbd class="mono">Ctrl + Shift + C</kbd></div>
+                  <div class="shortcut-row"><span>Arama kutusuna odaklan</span><kbd class="mono">Ctrl + K</kbd></div>
+                  <div class="shortcut-row"><span>Sekmeler arası geçiş</span><kbd class="mono">Ctrl + 1..4</kbd></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <script src="/app.js"></script>
+</body>
+</html>
